@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Расчёт стоимости уборки</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f3eb;color:#172e29;font:17px/1.5 "Segoe UI",sans-serif}main{max-width:680px;margin:6vh auto;padding:clamp(20px,5vw,48px);background:white;border-radius:20px}h1{font:normal clamp(32px,6vw,48px)/1.1 Georgia,serif;margin:0 0 12px}label,select,input[type=number]{display:block}select,input[type=number]{width:100%;margin:5px 0 18px;padding:12px;border:1px solid #718a80;border-radius:6px;background:white;color:inherit;font:inherit}.total{background:#e8f4e9;padding:18px;border-radius:8px;margin:22px 0}output{font-size:30px;font-weight:650;display:block}button{background:#16574b;color:white;border:0;border-radius:6px;padding:12px 18px;font:inherit;cursor:pointer}@media print{body{background:white}button{display:none}}
+</style>
+<main><h1>Сколько стоит уборка?</h1><p>Демонстрационная смета. Тарифы условные.</p>
+<form id="quote"><label>Вид уборки<select id="service"><option value="90">Поддерживающая · 90 ₽/м²</option><option value="160">Генеральная · 160 ₽/м²</option><option value="220">После ремонта · 220 ₽/м²</option></select></label>
+<label>Площадь, м²<input id="area" type="number" min="1" max="2000" step="0.1" value="60" required></label>
+<label><input id="oven" type="checkbox"> Вымыть духовку (+800 ₽)</label>
+<div class="total">Предварительная стоимость<output id="result" aria-live="polite"></output><small id="detail"></small></div>
+<button type="button" id="printQuote">Печать или сохранение в PDF</button></form></main>
+<script>
+const quote = document.querySelector('#quote');
+const {area, service, oven} = quote.elements;
+const money = new Intl.NumberFormat('ru-RU', {style:'currency',currency:'RUB',maximumFractionDigits:0});
+function update() {
+  const valid = area.validity.valid;
+  const extras = oven.checked ? 800 : 0;
+  document.querySelector('#result').textContent = valid ? money.format(area.valueAsNumber * Number(service.value) + extras) : 'Проверьте площадь';
+  document.querySelector('#detail').textContent = valid ? area.value + ' м² × ' + service.value + ' ₽/м²' + (extras ? ' + 800 ₽ за духовку' : '') : 'Введите от 1 до 2 000 м² с точностью до 0,1 м².';
+  document.querySelector('#printQuote').disabled = !valid;
+}
+quote.addEventListener('input', update);
+quote.addEventListener('submit', event => event.preventDefault());
+document.querySelector('#printQuote').addEventListener('click', () => window.print());
+update();
+</script></html>
